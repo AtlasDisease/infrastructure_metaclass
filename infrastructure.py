@@ -3,21 +3,23 @@
 class _InfrastructureCategory(type):
     def __call__(cls, *args, **kwargs):
         # Only Infrastructure() looks for type; Fort(), Port(), Airport() are called normally
-        type = None
-        if cls is Infrastructure:
-            strict = kwargs.pop("strict", False)
-            if "type" in kwargs:
-                type = kwargs.pop("type")
-            elif len(args) > 1:
-                type, args = args[1], args[:1] + args[2:] # remove 2nd positional arg
+        if cls is not Infrastructure:
+            return super().__call__(*args, **kwargs)
+        
+##        type = "Infrastructure"
+        strict = kwargs.pop("strict", False)
+##        if "type" in kwargs:
+##            type = kwargs.pop("type")
+        type = kwargs.pop("type", "Infrastructure")
+        if len(args) > 1:
+            type, args = args[1], args[:1] + args[2:] # remove 2nd positional arg
 
-            if type in Infrastructure._registry:
-                cls =  Infrastructure._registry[type]
-            elif type not in Infrastructure._registry and strict:
-                raise ValueError(
-                    f"Unknown type {type!r}; known: {sorted(Infrastructure._registry)}. "
-                    f"Pass strict=False to create a generic Infrastructure with this type.")
-
+        if type not in Infrastructure._registry and strict:
+            raise ValueError(
+                f"Unknown type {type!r}; known: {sorted(Infrastructure._registry)}. "
+                f"Pass strict=False to create a generic Infrastructure with this type.")
+        
+        cls =  Infrastructure._registry.get(type, Infrastructure)  
         obj = super().__call__(*args, **kwargs)
         if type is not None:
             obj.type = type
@@ -32,9 +34,12 @@ class Infrastructure(metaclass=_InfrastructureCategory):
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
         name = cls.__name__.title()
-        if name in Infrastructure._registry:
-            raise ValueError(f"type {name!r} already registered by {Infrastructure._registry[name].__module__}")
-        Infrastructure._registry[name] = cls
+        if name not in Infrastructure._registry:
+            Infrastructure._registry[name] = cls
+            
+##        if name in Infrastructure._registry:
+##            raise ValueError(f"type {name!r} already registered by {Infrastructure._registry[name].__module__}")
+##        Infrastructure._registry[name] = cls
 
     @property
     def level(self) -> int:
@@ -77,11 +82,13 @@ if __name__ == "__main__":
 ##    fort = Infrastructure("The Alamo", "Fort")
 ##    fort2 = Infrastructure("The Alamo", type="Fort")
     
-    infrastructure = Infrastructure("Sabine", "Bunker", 0)
+##    infrastructure = Infrastructure("Sabine", "Fort", 0, strict=True)
 
     fort3 = Infrastructure("The Alamo", "Fort", 1) # Fort with level=1 (remaining args pass straight through)
     port = Infrastructure("Houston", "Port", 5)
     airport = Infrastructure("Hobby", "Airport", 5)
+
+    infrastructure = Infrastructure("Sabine", "Fort", 0, strict=True)
     
     fort4 = Fort("The Alamo", 1) # Fort with level=1, and the 2nd argument here is just extra
     port2 = Port("Houston", 5)
