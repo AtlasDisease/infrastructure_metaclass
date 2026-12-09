@@ -1,3 +1,6 @@
+__all__ = ("Infrastructure",)
+
+
 # --- _InfrastructureCategory Type --- #
 
 class _InfrastructureCategory(type):
@@ -6,10 +9,7 @@ class _InfrastructureCategory(type):
         if cls is not Infrastructure:
             return super().__call__(*args, **kwargs)
         
-##        type = "Infrastructure"
         strict = kwargs.pop("strict", False)
-##        if "type" in kwargs:
-##            type = kwargs.pop("type")
         type = kwargs.pop("type", "Infrastructure")
         if len(args) > 1:
             type, args = args[1], args[:1] + args[2:] # remove 2nd positional arg
@@ -29,21 +29,13 @@ class _InfrastructureCategory(type):
 # --- Infrastructure Class --- #
 
 class Infrastructure(metaclass=_InfrastructureCategory):
+    __slots__ = ("name", "_level", "type")
     _registry = {}
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
         name = cls.__name__.title()
-        if name not in Infrastructure._registry:
-            Infrastructure._registry[name] = cls
-            
-##        if name in Infrastructure._registry:
-##            raise ValueError(f"type {name!r} already registered by {Infrastructure._registry[name].__module__}")
-##        Infrastructure._registry[name] = cls
-
-    @property
-    def level(self) -> int:
-        return self._level
+        Infrastructure._registry[name] = cls  #Override outputted class, if package user creates a custom class that we previously defined - BB
 
     def __init__(self, name: str, level: int = 0, strict: bool = False):
         self.name = name
@@ -55,3 +47,7 @@ class Infrastructure(metaclass=_InfrastructureCategory):
         
         type = getattr(self, "type", self.__class__.__name__)
         return f"{type} {self.name}"
+
+    @property
+    def level(self) -> int:
+        return self._level
