@@ -11,4 +11,6 @@ __all__ = ("Airport",)
 # --- Airport Class --- #
 
 class Airport(Infrastructure):
+    """An Airport object"""
+    __slots__ = ("name", "_level", "type")
     pass
