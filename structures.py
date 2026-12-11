@@ -55,18 +55,23 @@ class Infrastructure(metaclass=_InfrastructureBuilder):
             return f"{self.__class__.__name__}(name={self.name}, level={self.level})"
         return f"{self.__class__.__name__}(name={self.name}, type={self.type}, level={self.level})"
 
-    def __str__(self) -> str:
+    def __str__(self) -> str: 
         if "The" in self.name:
             return self.name
         
-        type = getattr(self, "type", self.__class__.__name__)
-        return f"{type} {self.name}"
+        type = self.type
+        if type == "Fort" or type == "Port":
+            return f"{type} {self.name}"
+        return f"{self.name} {type}"
 
     def __format__(self, format_spec="") -> str:
         if "#" in format_spec:
-            type = getattr(self, "type", self.__class__.__name__)
-            return f"{type} of {self.name}"
+            return f"{self.type} of {self.name}"
         return str(self)
 
     def __int__(self) -> int:
         return self.level
+
+    @property
+    def type(self) -> str:
+        return getattr(self, "_type", self.__class__.__name__)
